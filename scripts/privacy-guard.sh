@@ -15,7 +15,9 @@ if [ -n "$emails" ]; then
   echo "privacy: email not on example.com:"; echo "$emails" | sed 's/^/  /'; status=1
 fi
 
-phones=$(grep -rnoE --exclude='*.css' '\+?[0-9][0-9 ().-]{7,}[0-9]' data src test/unit test/e2e README.md 2>/dev/null | grep -v '555' )
+# Phone-shaped = digit/space/()/./- run of 9+ digits (rule ids like "7.18.5-2 (4" have fewer).
+phones=$(grep -rnoE --exclude='*.css' '\+?[0-9][0-9 ().-]{7,}[0-9]' data src test/unit test/e2e README.md 2>/dev/null \
+  | awk -F: '{ m=$0; sub(/^[^:]*:[^:]*:/, "", m); if (gsub(/[0-9]/, "&", m) >= 9) print }' | grep -v '555' )
 if [ -n "$phones" ]; then
   echo "privacy: phone-like number without 555:"; echo "$phones" | sed 's/^/  /'; status=1
 fi

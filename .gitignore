@@ -1,0 +1,8 @@
+.superpowers/
+.npm-cache/
+node_modules/
+dist/
+test-results/
+playwright-report/
+.privacy-denylist
+.claude/artifacts/

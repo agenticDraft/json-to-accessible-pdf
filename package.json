@@ -1,0 +1,48 @@
+{
+  "name": "json-to-accessible-pdf",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "npm run test:unit && npm run test:e2e",
+    "build": "tsx src/build.ts",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "verapdf": "tsx src/verapdf/run.ts",
+    "privacy": "bash scripts/privacy-guard.sh",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agenticDraft/json-to-accessible-pdf.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/agenticDraft/json-to-accessible-pdf/issues"
+  },
+  "homepage": "https://github.com/agenticDraft/json-to-accessible-pdf#readme",
+  "private": "true",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "fast-xml-parser": "^5.12.1",
+    "jsdom": "^29.1.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

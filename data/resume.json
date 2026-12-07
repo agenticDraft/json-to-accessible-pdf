@@ -1,0 +1,88 @@
+{
+  "lang": "en",
+  "person": {
+    "name": "Alex Example",
+    "headline": "Senior Software Engineer, document platforms",
+    "email": "alex@example.com",
+    "phone": "+1 555 0100",
+    "location": "Nordvik Fjære, Examplia",
+    "links": [
+      { "label": "Portfolio", "url": "https://example.com/alex" },
+      { "label": "Source code", "url": "https://example.com/alex/code" }
+    ]
+  },
+  "summary": "Engineer with ten years of experience building content platforms where one structured source feeds the web, print and archive formats. Cares about accessibility from the first commit, not as a final audit.",
+  "skills": [
+    { "name": "Languages", "items": ["TypeScript", "Kotlin", "SQL"] },
+    { "name": "Platforms", "items": ["Node.js", "PostgreSQL", "GitHub Actions"] },
+    { "name": "Practices", "items": ["Accessibility (WCAG, PDF/UA)", "Test-driven development", "Technical writing"] }
+  ],
+  "positions": [
+    {
+      "title": "Lead Engineer, Content Platform",
+      "company": "Lumen Ledger GmbH",
+      "location": "Nordvik Fjære, Examplia",
+      "start": "2021-03",
+      "end": null,
+      "bullets": [
+        "Designed a JSON content model that renders to responsive HTML and tagged PDF from one template.",
+        "Cut R&D time for new document types from weeks to days by replacing hand-built <form> layouts with schema-driven templates.",
+        "Introduced automated WCAG and PDF/UA checks in CI, so accessibility regressions fail the build.",
+        "Mentored four engineers on semantic markup and keyboard-first interaction design."
+      ],
+      "stack": ["TypeScript", "Playwright", "PostgreSQL"]
+    },
+    {
+      "title": "Software Engineer",
+      "company": "Northwind Paperworks",
+      "location": "Brightwater, Examplia",
+      "start": "2016-06",
+      "end": "2021-02",
+      "bullets": [
+        "Built the export service that produced 40,000 customer statements per night as archive-ready PDFs.",
+        "Replaced a fragile screen-scraping pipeline with a typed API, removing a class of weekly incidents.",
+        "Wrote the internal guide on writing alternative text and reading order for generated documents.",
+        "Led the migration of the reporting database to PostgreSQL with zero unplanned downtime."
+      ],
+      "stack": ["Kotlin", "PostgreSQL", "Docker"]
+    },
+    {
+      "title": "Junior Developer",
+      "company": "Harbor Lantern Studio",
+      "location": "Brightwater, Examplia",
+      "start": "2013-09",
+      "end": "2016-05",
+      "bullets": [
+        "Implemented accessible form components used across twelve client websites.",
+        "Automated the studio's release checklist, shortening releases from half a day to twenty minutes.",
+        "Ran monthly screen-reader sessions with colleagues to review new features."
+      ],
+      "stack": ["JavaScript", "CSS", "Node.js"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Statement Studio",
+      "description": "Open-source toolkit that turns structured statements into HTML and PDF with a shared template.",
+      "url": "https://example.com/alex/statement-studio",
+      "stack": ["TypeScript", "Playwright"]
+    },
+    {
+      "name": "Contrast Lint",
+      "description": "Small command-line tool that checks colour pairs in design tokens against WCAG contrast ratios.",
+      "stack": ["Node.js"]
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Computer Science",
+      "institution": "University of Examplia",
+      "start": "2009-10",
+      "end": "2013-06"
+    }
+  ],
+  "languages": [
+    { "name": "English", "level": "Fluent" },
+    { "name": "Examplian", "level": "Native" }
+  ]
+}

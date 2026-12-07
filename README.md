@@ -74,12 +74,14 @@ Two more failures showed up on the first veraPDF run and were fixed in the templ
 - **7.2-20** — Chromium tags a list item that only holds a link as `LI > Link` with no `LBody`. The contact line is now a paragraph, not a list.
 - **7.1-3** — the page fill was untagged content. `printBackground` is `false`, and the page has no backgrounds anyway.
 
-Live page and PDF, once this is merged and GitHub Pages is switched to "GitHub Actions":
+Live, published by GitHub Pages from `main`:
 
 - Page: <https://agenticdraft.github.io/json-to-accessible-pdf/>
-- PDF: <https://agenticdraft.github.io/json-to-accessible-pdf/resume.pdf>
+- Fixed PDF: <https://agenticdraft.github.io/json-to-accessible-pdf/resume.pdf>
+- Raw Chromium PDF: <https://agenticdraft.github.io/json-to-accessible-pdf/resume.raw.pdf>
+- veraPDF and axe reports: `/reports/` under the same address (for example `/reports/verapdf-fixed.html`)
 
-Until then, the CI artifact `resume-and-reports` holds both PDFs and all reports.
+Every CI run also uploads the same files as the artifact `resume-and-reports`.
 
 ## Running it yourself
 
@@ -111,9 +113,24 @@ Until then, the CI artifact `resume-and-reports` holds both PDFs and all reports
    ```
 
 6. Check the output. `npm run verapdf` prints both verdicts and `gate ok`. The reports are in `dist/reports/`.
-7. Optional: `npm run privacy` checks that every email ends in `example.com` and every phone number uses 555. It also reads a local, gitignored `.privacy-denylist` if you create one.
+7. Optional: `npm run privacy` checks that every email ends in `example.com` and every phone number uses 555. It is a guard for this demo, which must contain only fictional data. A local, gitignored `.privacy-denylist` file (one word per line) adds a name check, but nothing needs it.
 
-To use your own content, edit `data/resume.json`. The build fails with the failing JSON path if it does not match the schema.
+## Using it with your own content
+
+1. Edit `data/resume.json`. The shape is defined in `schema/resume.schema.json`: `lang`, `person`, `summary`, `skills` (groups of items), `positions` (title, company, location, `start`, `end` or `null`, bullets, stack), optional `projects`, `education` and `languages`. Dates are `YYYY-MM`.
+2. Run `npm run build`. If the JSON does not match the schema, the build stops with the failing path (for example `/positions/0/start must match pattern`) and writes nothing.
+3. Open `dist/index.html` in a browser, and `dist/resume.pdf` in a PDF reader.
+4. Change the look in `src/styles.css` (screen and print rules live in the same file) or the structure in `src/template.ts`. Both outputs change together.
+5. Run `npm test` and `npm run verapdf` after every change. A template or CSS change can break a PDF/UA rule that the page itself does not show. If a new rule fails, either fix the markup, add a fix in `src/fix-pdf/rules/`, or, if you accept it, list it in `verapdf/known-failures.json` with a reason.
+6. To publish, push to `main`. The workflow in `.github/workflows/ci.yml` builds, tests, validates and deploys `dist/` to GitHub Pages. Pages must be set to the "GitHub Actions" source once per repository.
+
+## What each command does
+
+- `npm run build` — validate `data/resume.json`, write `dist/index.html`, print `dist/resume.raw.pdf` with Chromium, write the fixed `dist/resume.pdf`.
+- `npm test` — unit tests (schema, template, veraPDF report parsing, PDF fixes), then browser tests (axe on the page, expected text in the PDF).
+- `npm run verapdf` — run veraPDF PDF/UA-1 on both PDFs through Docker, write reports to `dist/reports/`, fail if the fixed PDF has a rule failure that is not in `verapdf/known-failures.json`.
+- `npm run typecheck` — TypeScript type check. CI runs it, `tsx` does not.
+- `npm run privacy` — the fictional-data guard described above.
 
 ## Limits you should know
 
@@ -124,7 +141,7 @@ To use your own content, edit `data/resume.json`. The build fails with the faili
 - **veraPDF's exit code is not documented.** It returned 1 for a non-compliant file and 0 for a compliant one in this project's runs. The gate reads the report instead.
 - **The pdf.js text extraction API was checked against the installed type definitions, not the web docs.** The web pages did not cover Node usage. This only affects the PDF text test.
 - **One language, one template.** The `lang` field sets the page and PDF language. The section titles are English.
-- **The name check in `npm run privacy` runs locally only.** A list of real names cannot be committed to a public repo, so CI checks emails and phone numbers only.
+- **The name check in `npm run privacy` is optional and local.** It needs a gitignored `.privacy-denylist`. CI has no such file, so it checks emails and phone numbers only.
 - **Unit tests start Chromium.** `test/unit/fix-pdf.test.ts` builds a real PDF, so `npm run test:unit` needs a working browser.
 
 ## Why it is built this way

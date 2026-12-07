@@ -48,10 +48,12 @@ export function renderResume(r: Resume, opts: { cssHref: string }): string {
     e(p.location),
     ...p.links.map((l) => `<a href="${e(l.url)}">${e(l.label)}</a>`),
   ];
-  const sections = [
+  const primary = [
     section('sec-summary', 'Summary', `<p>${e(r.summary)}</p>`),
     section('sec-experience', 'Experience', r.positions.map((x) => position(x, lang)).join('\n')),
     r.projects?.length ? section('sec-projects', 'Projects', r.projects.map(project).join('\n')) : '',
+  ].filter(Boolean);
+  const secondary = [
     section(
       'sec-skills',
       'Skills',
@@ -63,7 +65,7 @@ export function renderResume(r: Resume, opts: { cssHref: string }): string {
       'Languages',
       `<ul>${r.languages.map((l) => `<li>${e(l.name)} — ${e(l.level)}</li>`).join('')}</ul>`,
     ),
-  ].filter(Boolean);
+  ];
 
   return `<!doctype html>
 <html lang="${e(lang)}">
@@ -80,7 +82,12 @@ export function renderResume(r: Resume, opts: { cssHref: string }): string {
 <address><ul class="contact">${contact.map((c) => `<li>${c}</li>`).join('')}</ul></address>
 </header>
 <main>
-${sections.join('\n')}
+<div class="col-primary">
+${primary.join('\n')}
+</div>
+<div class="col-secondary">
+${secondary.join('\n')}
+</div>
 </main>
 </body>
 </html>

@@ -30,8 +30,8 @@ describe('renderResume', () => {
     const d = dom(fixture());
     expect(d.querySelectorAll('body > header').length).toBe(1);
     expect(d.querySelectorAll('body > main').length).toBe(1);
-    expect(d.querySelectorAll('main > section').length).toBe(6);
-    for (const s of d.querySelectorAll('main > section')) {
+    expect(d.querySelectorAll('main section').length).toBe(6);
+    for (const s of d.querySelectorAll('main section')) {
       const id = s.getAttribute('aria-labelledby')!;
       expect(d.getElementById(id)?.tagName).toBe('H2');
     }
@@ -55,7 +55,7 @@ describe('renderResume', () => {
     delete r.projects;
     const d = dom(r);
     expect(d.getElementById('sec-projects')).toBeNull();
-    expect(d.querySelectorAll('main > section').length).toBe(5);
+    expect(d.querySelectorAll('main section').length).toBe(5);
     for (const h of d.querySelectorAll('h2')) expect(h.textContent!.trim()).not.toBe('');
   });
 

@@ -7,7 +7,7 @@ set -u
 cd "$(dirname "$0")/.."
 status=0
 EXCL=(--exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude-dir=.npm-cache
-      --exclude-dir=.superpowers --exclude-dir=test-results --exclude-dir=playwright-report
+      --exclude-dir=.superpowers --exclude-dir=.history --exclude-dir=test-results --exclude-dir=playwright-report
       --exclude=package-lock.json --exclude=.privacy-denylist)
 
 emails=$(grep -rhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' . "${EXCL[@]}" | grep -viE '@example\.com$' | sort -u)

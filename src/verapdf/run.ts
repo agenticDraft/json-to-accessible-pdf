@@ -11,7 +11,7 @@ const exists = (p: string) => access(p).then(() => true, () => false);
 function vera(pdf: string, format: 'xml' | 'html'): string {
   const r = spawnSync(
     'docker',
-    ['run', '--rm', '-v', `${DIST}:/data`, 'verapdf/cli', '-f', 'ua1', '--format', format, `/data/${pdf}`],
+    ['run', '--rm', '-v', `${DIST}:/data`, 'verapdf/cli:v1.30.4', '-f', 'ua1', '--format', format, `/data/${pdf}`],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
   if (r.error) throw r.error;
@@ -41,12 +41,11 @@ if (!raw) throw new Error('dist/resume.raw.pdf is missing: run `npm run build` f
 show('raw  (Chromium as printed)', raw);
 show('fixed (after pdf-lib fixes)', fixed);
 
-const gated = fixed ?? raw;
-if (!fixed) console.warn('WARNING: dist/resume.pdf missing, gating on the raw PDF instead');
-const g = gate(gated, known);
+if (!fixed) throw new Error('dist/resume.pdf is missing: run `npm run build` first (the gate never uses the raw PDF)');
+const g = gate(fixed, known);
 await writeFile(
   `${DIST}/reports/verapdf-summary.json`,
-  JSON.stringify({ raw, fixed, gatedOn: fixed ? 'fixed' : 'raw', gate: g, known }, null, 2),
+  JSON.stringify({ raw, fixed, gatedOn: 'fixed', gate: g, known }, null, 2),
 );
 for (const id of g.resolved) console.warn(`NOTE: known failure ${id} now passes; remove it from verapdf/known-failures.json`);
 if (!g.ok) {

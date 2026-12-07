@@ -14,7 +14,7 @@ export async function fixPdf(
   meta: PdfMeta,
   reportPath = 'dist/reports/fixes.json',
 ): Promise<{ applied: string[] }> {
-  const doc = await PDFDocument.load(await readFile(inPath));
+  const doc = await PDFDocument.load(await readFile(inPath), { updateMetadata: false });
   for (const r of RULES) r.apply(doc, meta);
   // Object streams off: keeps the file easy to inspect and diff against the raw PDF.
   await writeFile(outPath, await doc.save({ useObjectStreams: false }));

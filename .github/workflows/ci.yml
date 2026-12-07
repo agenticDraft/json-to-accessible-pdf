@@ -18,9 +18,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: docker pull verapdf/cli:latest
+      - run: docker pull verapdf/cli:v1.30.4
       - name: Privacy guard (emails and phones; name check runs locally only)
         run: npm run privacy
+      - run: npm run typecheck
       - run: npm run build
       - run: npm test
       - name: veraPDF PDF/UA-1 (raw and fixed)

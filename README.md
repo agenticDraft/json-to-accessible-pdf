@@ -15,7 +15,7 @@ Here there is one template, so the two outputs cannot drift. The PDF is run thro
 1. **Content is validated first.** `data/resume.json` is checked against `schema/resume.schema.json` (Ajv, draft 2020-12, `additionalProperties: false`). Invalid content stops the build before any file is written.
 2. **One template, two media.** `src/template.ts` renders landmarks, one `h1`, ordered headings, lists, `<time>`, `lang` and `<title>`. `src/styles.css` has the responsive screen layout and the print rules (`@page`, `break-inside: avoid`).
 3. **Chromium prints it tagged.** Playwright's `page.pdf()` is called with `tagged: true` and `outline: true`.
-4. **A small fixer closes what Chromium leaves open.** `src/fix-pdf/` has one file per veraPDF rule. It only touches catalog and annotation entries, never page content or the structure tree.
+4. **A small fixer closes what Chromium leaves open.** `src/fix-pdf/` has one file per veraPDF rule. It only touches catalog and annotation entries, never page content, the structure tree or the Info dictionary (a test checks that `/Producer` and `/ModDate` stay as Chromium wrote them).
 5. **Two PDFs are validated, not one.** `dist/resume.raw.pdf` is Chromium as printed. `dist/resume.pdf` is the fixed one. veraPDF checks both and both reports are kept.
 6. **A known-failures list gates CI.** `verapdf/known-failures.json` lists rule ids that are allowed to fail, each with a reason. A new failing rule on the fixed PDF fails the build. It is empty today.
 
@@ -37,7 +37,7 @@ The raw PDF is never gated, only reported. Only the fixed PDF can fail the build
 
 ## What it looks like
 
-These are the numbers from the GitHub Actions run on this branch (veraPDF 1.30.4, axe-core 4.14.1). The same numbers came out of the local run.
+These are the numbers from the GitHub Actions run on this branch (veraPDF 1.30.4, axe-core 4.14.1). A local run on macOS gave the same failed rules and the same `failedChecks`; its `passedChecks` were 11309 (raw) and 11325 (fixed), so that count depends on the machine that printed the PDF. The cause was not investigated.
 
 **axe, tags `wcag2a wcag2aa wcag21a wcag21aa wcag22aa`, page at 1280 px and at 375 px**
 
@@ -45,7 +45,7 @@ These are the numbers from the GitHub Actions run on this branch (veraPDF 1.30.4
 violations: 0    passes: 17    incomplete: 0    inapplicable: 47     (both widths)
 ```
 
-**veraPDF, PDF/UA-1, raw Chromium PDF (`dist/resume.raw.pdf`)**
+**veraPDF, PDF/UA-1, raw Chromium PDF (`dist/resume.raw.pdf`)** (rule descriptions shortened; the full text is in `dist/reports/verapdf-raw.html`)
 
 ```text
 PDF file is not compliant with Validation Profile requirements.
@@ -89,7 +89,7 @@ Until then, the CI artifact `resume-and-reports` holds both PDFs and all reports
    ```sh
    npm ci
    npx playwright install chromium
-   docker pull verapdf/cli:latest
+   docker pull verapdf/cli:v1.30.4
    ```
 
 3. Build the page and both PDFs:

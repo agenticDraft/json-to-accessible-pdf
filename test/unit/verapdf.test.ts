@@ -43,4 +43,10 @@ describe('gate', () => {
     const g = gate(parseVeraReport(pass), [{ rule: '7.1-8', reason: 'x' }]);
     expect(g).toEqual({ newFailures: [], resolved: ['7.1-8'], ok: true });
   });
+
+  it('non-compliant report with no rule entries → ok false', () => {
+    const g = gate({ compliant: false, failedRules: [] }, []);
+    expect(g.ok).toBe(false);
+    expect(g.newFailures.length).toBe(1);
+  });
 });

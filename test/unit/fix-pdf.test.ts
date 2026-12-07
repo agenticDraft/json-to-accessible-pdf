@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString, PDFRawStream } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFString, PDFRawStream } from 'pdf-lib';
+import linkRule from '../../src/fix-pdf/rules/7.18.5-2.js';
 import { buildHtml } from '../../src/build-html.js';
 import { buildPdf } from '../../src/build-pdf.js';
 import { fixPdf } from '../../src/fix-pdf/index.js';
@@ -74,5 +75,33 @@ describe('fixPdf', () => {
   it('keeps page count and text', async () => {
     expect((await load(fixed)).getPageCount()).toBe((await load(raw)).getPageCount());
     expect(await extractPdfText(fixed)).toContain('Alex Example');
+  });
+});
+
+describe('fixPdf leaves other entries alone', () => {
+  it('keeps the Info dictionary (Producer, ModDate) from the raw PDF', async () => {
+    const info = async (p: string) => {
+      const d = await PDFDocument.load(await readFile(p), { updateMetadata: false });
+      return { producer: d.getProducer(), mod: d.getModificationDate()?.toISOString() };
+    };
+    expect(await info(fixed)).toEqual(await info(raw));
+  });
+});
+
+describe('link rule robustness', () => {
+  it('handles hex-string URIs, internal links and null entries', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage();
+    const ctx = doc.context;
+    const link = (action: PDFDict) =>
+      ctx.obj({ Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 10, 10], A: action });
+    const hex = link(ctx.obj({ S: 'URI', URI: PDFHexString.fromText('https://example.com/h') }));
+    const goto = link(ctx.obj({ S: 'GoTo', D: [] }));
+    page.node.set(PDFName.of('Annots'), ctx.obj([ctx.register(hex), ctx.register(goto), ctx.obj(null)]));
+    linkRule.apply(doc, meta);
+    const annots = page.node.lookup(PDFName.of('Annots'), PDFArray);
+    const text = (i: number) => annots.lookup(i, PDFDict).lookup(PDFName.of('Contents'), PDFString).decodeText();
+    expect(text(0)).toBe('Link to https://example.com/h');
+    expect(text(1)).toBe('Link within this document');
   });
 });

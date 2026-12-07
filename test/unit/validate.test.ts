@@ -44,4 +44,10 @@ describe('validateResume', () => {
     delete ok.projects;
     expect(() => validateResume(ok)).not.toThrow();
   });
+
+  it.each(['skills', 'education', 'languages'])('rejects empty %s', (key) => {
+    const bad = fixture();
+    bad[key] = [];
+    expect(() => validateResume(bad)).toThrow(ResumeValidationError);
+  });
 });

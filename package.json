@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "verapdf": "tsx src/verapdf/run.ts",
     "privacy": "bash scripts/privacy-guard.sh",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "typecheck": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
@@ -21,7 +22,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "bugs": {
     "url": "https://github.com/agenticDraft/json-to-accessible-pdf/issues"

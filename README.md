@@ -132,6 +132,42 @@ Every CI run also uploads the same files as the artifact `resume-and-reports`.
 - `npm run typecheck` — TypeScript type check. CI runs it, `tsx` does not.
 - `npm run privacy` — the fictional-data guard described above.
 
+## Showing it to someone (a five-minute demo)
+
+The repo is meant to be shown. This order works, and each step maps to something a reader may be looking for.
+
+### 1. Automated PDF creation from web technology
+
+- Open the live page and the PDF side by side: <https://agenticdraft.github.io/json-to-accessible-pdf/> and <https://agenticdraft.github.io/json-to-accessible-pdf/resume.pdf>. It is the same HTML, printed.
+- Run `npm run build`. It writes `dist/index.html` and both PDFs. The PDF step is `src/build-pdf.ts`: Playwright's `page.pdf()` with `tagged: true` and `outline: true`.
+
+### 2. Accessible web development against WCAG
+
+- Read `src/template.ts`: landmarks, one `h1`, ordered headings, `lang`, `<time>`.
+- Run `npx playwright test test/e2e/axe.spec.ts`. The result is in `dist/reports/axe-desktop.json` and `axe-mobile.json`: 0 violations for the tags up to `wcag22aa`, at 1280 px and 375 px.
+
+### 3. Accessible document formats and how they are checked (PDF/UA)
+
+- Run `npm run verapdf`. It prints the raw Chromium PDF (3 failed rules) and the fixed PDF (0 failed rules), so the difference is visible.
+- Open `dist/reports/verapdf-fixed.html` in a browser. That is the report a non-developer can read.
+
+### 4. Break something, and show the gate fail
+
+Each of these was run on this repository and then reverted.
+
+- **Bad content.** Set `"start": "2024-13"` in `data/resume.json` and run `npm run build`. It stops and prints the failing JSON path. No file is written.
+- **Low contrast.** Change `--muted: #4a4a4a;` to `--muted: #bbbbbb;` in `src/styles.css`, run `npm run build`, then the axe test. Both viewports fail on `color-contrast`.
+- **Missing PDF fix.** Remove `fix718` from the `RULES` list in `src/fix-pdf/index.ts`, run `npm run build` and `npm run verapdf`. The fixed PDF fails `7.18.5-2` and `7.18.1-2`, and the run ends with `GATE FAILED: new failing rule(s)`.
+
+### What to say when asked what this does not prove
+
+- **No BITV or EN 301 549 test.** The page is tested with axe against WCAG tags. A conformance claim under BITV needs a manual test (keyboard only, screen reader, reading order, content review). That was not done.
+- **One PDF/UA checker.** veraPDF was run. A second checker such as PAC was not.
+- **Only part of the work is machine-testable.** 0 axe violations and 0 failed veraPDF rules mean "no automatically detectable failure", not "accessible".
+- **What was fixed by code, and what was not.** The fixer adds XMP metadata and link descriptions. The tag structure is Chromium's, unchanged.
+
+Saying this plainly is the point of the demo: the pipeline separates "the tool reports no error" from "the document is accessible".
+
 ## Limits you should know
 
 - **Automated checks are not a conformance claim.** axe found 0 violations and veraPDF found 0 failed PDF/UA-1 rules. Both check only what a machine can test. Nobody has opened this with a screen reader, and reading order was not checked by hand.

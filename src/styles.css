@@ -1,0 +1,83 @@
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 400;
+  font-style: normal;
+  src: url("fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 700;
+  font-style: normal;
+  src: url("fonts/source-sans-3-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --text: #1a1a1a;
+  --muted: #4a4a4a;
+  --link: #0b4fb3;
+  --rule: #c9c9c9;
+  --bg: #ffffff;
+  --accent-bg: #f2f5f9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 62rem;
+  padding: 1.25rem;
+  font: 400 1.0625rem/1.5 "Source Sans 3", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+
+h1 { margin: 0; font-size: 2.25rem; line-height: 1.15; }
+h2 {
+  margin: 1.75rem 0 .5rem;
+  padding-bottom: .25rem;
+  border-bottom: 2px solid var(--rule);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+h3 { margin: 1rem 0 .15rem; font-size: 1.0625rem; }
+
+.headline { margin: .25rem 0 .75rem; font-size: 1.25rem; color: var(--muted); }
+.meta, .stack { margin: 0 0 .35rem; color: var(--muted); }
+.label { font-weight: 700; }
+
+address { font-style: normal; }
+.contact { margin: 0; }
+.contact span { margin-right: 1.25rem; }
+
+ul { margin: .25rem 0 .5rem; padding-left: 1.25rem; }
+li { margin: .15rem 0; }
+section > h3:first-of-type { margin-top: .25rem; }
+
+main { display: block; }
+
+@media (min-width: 48rem) {
+  body { padding: 2rem; }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+  main section:first-child { margin-top: 0; }
+}
+
+@page { size: A4; margin: 18mm 16mm; }
+
+@media print {
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  main { display: block; }
+  h1 { font-size: 24pt; }
+  h2, h3 { break-after: avoid; }
+  article { break-inside: avoid; }
+  li { break-inside: avoid; }
+  a { color: var(--link); text-decoration: underline; }
+}

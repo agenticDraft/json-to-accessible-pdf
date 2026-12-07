@@ -79,7 +79,7 @@ export function renderResume(r: Resume, opts: { cssHref: string }): string {
 <header>
 <h1>${e(p.name)}</h1>
 <p class="headline">${e(p.headline)}</p>
-<address><ul class="contact">${contact.map((c) => `<li>${c}</li>`).join('')}</ul></address>
+<address><p class="contact">${contact.map((c) => `<span>${c}</span>`).join(' ')}</p></address>
 </header>
 <main>
 <div class="col-primary">

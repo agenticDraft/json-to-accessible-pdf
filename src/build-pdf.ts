@@ -12,7 +12,7 @@ export async function buildPdf(htmlPath: string, outPath: string): Promise<void>
     await page.pdf({
       path: outPath,
       format: 'A4',
-      printBackground: true,
+      printBackground: false,
       preferCSSPageSize: true,
       tagged: true,
       outline: true,
